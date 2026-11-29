@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TradeFlow - Cross-Border B2B Trade Execution Platform (Live Demo)</title>
+<meta name="description" content="Working demo: KYB onboarding, HS-code filtering, sample vs direct RFQ, versioned offers, e-sign, 3-way document match, FX-locked escrow, shipment alerts, 7-day inspection, dispute, net payout ledger and WORM archive.">
+<meta name="theme-color" content="#0B1B2B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="TradeFlow home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="10" width="26" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 10v14M15 10v14M21 10v14" stroke="currentColor" stroke-width="2"/><circle cx="27" cy="7" r="3" fill="#F59E0B"/></svg>
+    <span>TradeFlow</span>
+  </a>
+  <nav class="nav-links">
+    <a href="#route">The Route</a>
+    <a href="#console">Live Console</a>
+    <a href="#rules">Rules</a>
+    <a href="#money">Money Flow</a>
+    <a href="#build">How it's built</a>
+  </nav>
+  <a class="btn btn-sm btn-teal" href="#console" data-autoplay>Play a full order</a>
+</header>
+
+<main id="top">
+
+<!-- 1. HERO -->
+<section class="hero">
+  <div class="hero-bg" style="background-image:url(assets/img/port-aerial.jpg)"></div>
+  <div class="hero-shade"></div>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span>Cross-border B2B trade execution &amp; settlement</p>
+      <h1>One Order ID.<br>Ten steps.<br><em>Zero blind spots.</em></h1>
+      <p class="lead">From KYB onboarding to a sealed write-once archive. Every offer, document, rupee and container on one traceable timeline, for buyers, sellers, ops and customs brokers.</p>
+      <div class="hero-cta">
+        <a class="btn btn-teal" href="#console">Open the live console</a>
+        <a class="btn btn-ghost" href="#console" data-autoplay>Watch one order travel</a>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>17</dt><dd>trade states</dd></div>
+        <div><dt>10</dt><dd>rules, auto-tested</dd></div>
+        <div><dt>8</dt><dd>API adapters</dd></div>
+        <div><dt>6</dt><dd>currencies</dd></div>
+      </dl>
+    </div>
+    <div class="hero-globe">
+      <canvas id="globe" aria-label="3D globe showing the shipping lane from Ho Chi Minh City to Nhava Sheva"></canvas>
+      <div class="globe-tag" id="globeTag">
+        <span class="mono" id="globeOrder">TF-26-000152</span>
+        <b id="globeState">Waiting for KYB</b>
+        <small>Ho Chi Minh &rarr; Singapore &rarr; Colombo &rarr; Nhava Sheva</small>
+      </div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#route" aria-label="Scroll"><span></span></a>
+</section>
+
+<!-- 2. THE ROUTE -->
+<section class="route" id="route">
+  <div class="wrap">
+    <p class="eyebrow">The route</p>
+    <h2>Ten stops. One shipment.<br>Nothing moves until the rules say so.</h2>
+    <p class="sub">Every step is a port. The order can only sail to the next one when its guard passes: KYB, HS legality, signatures, document match, funds held, customs, inspection.</p>
+  </div>
+  <div class="route-track" id="routeTrack">
+    <svg class="route-line" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 20 H1000" class="rl-base"/>
+      <path d="M0 20 H1000" class="rl-lit" id="routeLit"/>
+    </svg>
+    <ol class="stops" id="stops"></ol>
+  </div>
+</section>
+
+<!-- 3. LIVE CONSOLE -->
+<section class="console-sec" id="console">
+  <div class="wrap">
+    <p class="eyebrow">Live console</p>
+    <h2>Run a real order. Switch roles. Break the rules.</h2>
+    <p class="sub">This is working logic, not a video. Act as Buyer, Seller, Ops or Customs Broker. Try a forbidden action and watch the API refuse it. Fast-forward the clock to fire the timers.</p>
+  </div>
+
+  <div class="app" id="app">
+    <div class="app-bar">
+      <div class="roles" role="tablist" id="roles"></div>
+      <div class="app-meta">
+        <div class="clock"><span class="lbl">Platform clock</span><b class="mono" id="clock"></b></div>
+        <button class="chip" data-ff="21600000">+6h</button>
+        <button class="chip" data-ff="86400000">+1 day</button>
+        <button class="chip chip-teal" id="autoplayBtn" data-autoplay>Auto-play</button>
+        <button class="chip" id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="app-body">
+      <aside class="timeline" aria-label="17-state lifecycle">
+        <div class="tl-head"><span class="mono" id="orderCode">Order ID pending</span><span class="pill" id="statePill">Draft</span></div>
+        <ol id="states"></ol>
+      </aside>
+
+      <div class="work">
+        <div class="tabs" role="tablist" id="tabs">
+          <button class="tab on" data-tab="workspace">Order workspace</button>
+          <button class="tab" data-tab="rules">RuleConfig</button>
+          <button class="tab" data-tab="data">Data model</button>
+          <button class="tab" data-tab="ledger">Ledger</button>
+          <button class="tab" data-tab="adapters">Adapters</button>
+        </div>
+        <div class="hint" id="hint"></div>
+        <div class="steps-bar" id="stepsBar"></div>
+        <div class="panel" id="panel"></div>
+      </div>
+
+      <aside class="side">
+        <div class="card mini-map">
+          <div class="card-h">Container MSCU 482190-7</div>
+          <svg viewBox="0 0 300 120" id="miniMap" aria-label="Route progress">
+            <path id="mmPath" d="M270 30 C 250 70, 230 95, 205 100 C 170 104, 140 80, 118 72 C 90 62, 60 50, 30 40" fill="none" stroke="#2b4a63" stroke-width="3" stroke-linecap="round"/>
+            <path id="mmLit" d="M270 30 C 250 70, 230 95, 205 100 C 170 104, 140 80, 118 72 C 90 62, 60 50, 30 40" fill="none" stroke="#14B8A6" stroke-width="3" stroke-linecap="round"/>
+            <g class="mm-ports">
+              <circle cx="270" cy="30" r="4"/><text x="262" y="18">HCMC</text>
+              <circle cx="205" cy="100" r="4"/><text x="186" y="117">Singapore</text>
+              <circle cx="118" cy="72" r="4"/><text x="98" y="92">Colombo</text>
+              <circle cx="30" cy="40" r="4"/><text x="8" y="28">Nhava Sheva</text>
+            </g>
+            <rect id="mmBox" width="14" height="8" rx="1.5" fill="#F59E0B"/>
+          </svg>
+        </div>
+        <div class="card"><div class="card-h">Timers</div><div id="timers" class="timers"></div></div>
+        <div class="card"><div class="card-h">Alerts <span class="count" id="alertCount">0</span></div><ul id="alerts" class="alerts"></ul></div>
+        <div class="card"><div class="card-h">Audit log <span class="muted">every mutation</span></div><ul id="audit" class="audit"></ul></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 4. RULES -->
+<section class="rules-sec paper" id="rules">
+  <div class="wrap">
+    <p class="eyebrow ink">The rules that protect you</p>
+    <h2>Ten business rules.<br>Enforced in the API, proven by tests.</h2>
+    <p class="sub">Each rule below runs against the same engine as the console. Not a checklist on a slide: real code returning real errors.</p>
+    <button class="btn btn-ink" id="runTests">Run all 10 tests</button>
+    <span class="test-sum mono" id="testSum"></span>
+    <div class="rule-grid" id="ruleGrid"></div>
+  </div>
+</section>
+
+<!-- 5. MONEY FLOW -->
+<section class="money" id="money">
+  <div class="money-bg" style="background-image:url(assets/img/ship-sea.jpg)"></div>
+  <div class="wrap">
+    <p class="eyebrow">Money flow</p>
+    <h2>Locked, held, checked, then paid.<br>Exactly once.</h2>
+    <div class="flow">
+      <div class="flow-node"><span>1</span><b>Buyer funds</b><small class="mono" id="mfBuyer">INR 67,77,875</small></div>
+      <div class="flow-pipe"><i></i></div>
+      <div class="flow-node"><span>2</span><b>FX locked</b><small class="mono" id="mfFx">USD/INR 83.42</small></div>
+      <div class="flow-pipe"><i></i></div>
+      <div class="flow-node vault"><span>3</span><b>Escrow held</b><small class="mono" id="mfHeld">USD 81,250.00</small></div>
+      <div class="flow-pipe"><i></i></div>
+      <div class="flow-node"><span>4</span><b>Pre-payout checks</b><small class="mono">6 / 6 must pass</small></div>
+      <div class="flow-pipe"><i></i></div>
+      <div class="flow-node out"><span>5</span><b>Seller net payout</b><small class="mono" id="mfNet">USD 79,433.75</small></div>
+    </div>
+    <div class="formula" id="formula">
+      <div><small>agreed</small><b class="mono" data-k="agreed">81,250.00</b></div><em>-</em>
+      <div><small>fees</small><b class="mono" data-k="fees">1,218.75</b></div><em>-</em>
+      <div><small>FX adj.</small><b class="mono" data-k="fxAdjustment">97.50</b></div><em>-</em>
+      <div><small>deductions</small><b class="mono" data-k="deductions">500.00</b></div><em>=</em>
+      <div class="net"><small>net payout</small><b class="mono" data-k="net">79,433.75</b></div>
+    </div>
+    <p class="note">Second payout click with the same idempotency key returns the first result. Open dispute = payout locked. Amounts stored in minor units per currency.</p>
+  </div>
+</section>
+
+<!-- 6. THE SEAL -->
+<section class="seal" id="seal">
+  <div class="wrap seal-grid">
+    <div>
+      <p class="eyebrow">The seal</p>
+      <h2>When the order closes,<br>its story is locked for good.</h2>
+      <p class="sub">Contract, every offer version, documents, payments, milestones, dispute, ledger and ratings are bundled, hashed with SHA-256 and written to Object-Lock storage in compliance mode. Nobody can edit or delete it. Not even an admin.</p>
+      <ul class="ticks">
+        <li>Bundle hash stored on <span class="mono">ArchiveRecord</span></li>
+        <li>Retention set by RuleConfig</li>
+        <li>Download the full bundle anytime</li>
+      </ul>
+    </div>
+    <div class="vault-box" id="vaultBox">
+      <div class="box3d"><div class="f front"></div><div class="f back"></div><div class="f left"></div><div class="f right"></div><div class="f top"></div><div class="f bottom"></div></div>
+      <div class="hash mono" id="sealHash">sha256: complete an order in the console to seal it</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. HOW IT'S BUILT -->
+<section class="build paper" id="build">
+  <div class="wrap">
+    <p class="eyebrow ink">How it's built</p>
+    <h2>One backend. Every screen.<br>Adapters you can swap.</h2>
+    <div class="arch">
+      <div class="arch-col">
+        <div class="arch-card"><b>Web portals</b><small>Next.js + TypeScript. Buyer, Seller, Ops, Customs Broker.</small></div>
+        <div class="arch-card"><b>Mobile (PWA)</b><small>Same platform installs on Android &amp; iPhone home screen. Push + photo upload.</small></div>
+      </div>
+      <div class="arch-arrow" aria-hidden="true"></div>
+      <div class="arch-col core">
+        <div class="arch-card big"><b>Unified API</b><small>NestJS. RBAC per role, OpenAPI docs, idempotency keys, ACID transactions.</small>
+          <div class="chips"><span>17-state engine</span><span>RFQ versions</span><span>3-way match</span><span>Ledger</span><span>RuleConfig</span></div></div>
+        <div class="arch-card"><b>PostgreSQL</b><small>16 core tables + AuditLog. Money in minor units.</small></div>
+        <div class="arch-card"><b>Scheduler</b><small>Redis queue. 14-day, 72/48/24h, 7-day timers.</small></div>
+      </div>
+      <div class="arch-arrow" aria-hidden="true"></div>
+      <div class="arch-col">
+        <div class="arch-card adapters"><b>8 adapters</b>
+          <ol><li>KYB &amp; sanctions</li><li>Shipment tracking</li><li>E-signature</li><li>FX rate</li><li>Payment partner</li><li>Customs broker</li><li>Notifications</li><li>WORM storage</li></ol>
+          <small>Sandbox now. Live once vendor keys arrive. No core code changes.</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <div class="end-bg" style="background-image:url(assets/img/port-cranes.jpg)"></div>
+  <div class="wrap">
+    <h2>Your trade platform,<br>built on rules you control.</h2>
+    <p class="sub">Everything on this page runs on sample data, in the browser. The real build moves the same logic to the server, your AWS, your vendors.</p>
+    <a class="btn btn-teal" href="#console">Back to the console</a>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><span>TradeFlow demo</span><span class="muted">Sample data only. Company names are fictional.</span></footer>
+
+<!-- direct RFQ modal -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Skip the sample?</h3>
+    <p>Going direct means bulk RFQ without testing the goods first. Business rule 2: the platform rejects a direct order unless you confirm this explicitly.</p>
+    <label class="check"><input type="checkbox" id="skipConfirm"> I confirm I am skipping the sample for this product</label>
+    <div class="modal-actions">
+      <button class="btn btn-ghost-dark" data-close>Cancel</button>
+      <button class="btn btn-teal" data-act="directConfirm">Create direct RFQ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
